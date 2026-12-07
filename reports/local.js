@@ -7,7 +7,12 @@ const reports = {
 const $ = id => document.getElementById(id);
 const encoder = new TextEncoder();
 const api = 'https://api.github.com/repos/jskimlam/contract_report';
-let active, source, sha, token = '', pending, busy = false, opening = 0;
+const tokenKey = 'contract-report-token';
+// 이 기기에 저장된 토큰을 읽는다(저장소 접근이 막힌 환경이면 빈 값)
+function loadToken() { try { return localStorage.getItem(tokenKey) || ''; } catch { return ''; } }
+// 토큰을 이 기기에 저장하거나 삭제한다
+function saveToken(value) { try { if (value) localStorage.setItem(tokenKey, value); else localStorage.removeItem(tokenKey); } catch {} }
+let active, source, sha, token = loadToken(), pending, busy = false, opening = 0;
 function status(message) { $('message').textContent = message; }
 function marker(id) { return id === 'supply' ? 'savedState' : 'embState'; }
 function contents(id) { return api + '/contents/reports/' + id + '/report.html'; }
@@ -100,8 +105,11 @@ function snapshot(action) {
 $('persist').onclick=()=>{if(token)snapshot('save');else $('auth').showModal();};
 $('cancel').onclick=()=>{$('token').value='';$('auth').close();};
 $('authForm').onsubmit=event=>{
-  event.preventDefault();token=$('token').value.trim();$('token').value='';$('auth').close();if(token)snapshot('save');
+  event.preventDefault();token=$('token').value.trim();$('token').value='';$('auth').close();
+  if(token&&$('remember').checked)saveToken(token);
+  if(token)snapshot('save');
 };
+$('forget').onclick=()=>{token='';saveToken('');status('저장된 토큰을 삭제했습니다.');};
 $('backup').onclick=()=>snapshot('backup');
 addEventListener('message',async event=>{
   if(!pending || event.source!==$('viewer').contentWindow || event.origin!=='null' || event.data?.nonce!==pending.nonce)return;
@@ -120,7 +128,7 @@ addEventListener('message',async event=>{
       method:'PUT',headers:headers({'Content-Type':'application/json'}),
       body:JSON.stringify({branch:'main',sha,message:reports[active][0]+' 수정',content:encode(encoder.encode(html))})
     });
-    if(response.status===401||response.status===403){token='';throw Error('저장 권한을 확인하고 다시 저장해 주세요.');}
+    if(response.status===401||response.status===403){token='';saveToken('');throw Error('저장 권한(토큰)을 확인하고 다시 저장해 주세요.');}
     if(response.status===409||response.status===422)throw Error('다른 수정본이 있거나 커밋이 거절됐습니다. HTML 백업 후 최신본을 다시 열어 주세요.');
     if(!response.ok)throw Error('저장 실패 ('+response.status+'). HTML 백업으로 현재 내용을 보관할 수 있습니다.');
     sha=(await response.json()).content.sha;source=html;status('GitHub 저장 완료 · '+new Date().toLocaleTimeString('ko-KR'));

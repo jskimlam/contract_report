@@ -8,12 +8,13 @@
 [hidden]{display:none!important} .toolbar{align-items:center} a{color:#20528a} #viewer{display:block;width:100%;height:80vh} </style></head><body>
 <section id="login" class="login"><form id="loginForm" class="loginbox"><div class="brand">CONTRACT REPORT</div><div class="redline"></div><h1>SM 계약 보고서</h1><p class="muted">계약 비교부터 수급 계획까지.<br>최신 보고서를 한곳에서 확인하세요.</p><label for="password">접속 비밀번호</label><input id="password" type="password" autocomplete="current-password" required placeholder="비밀번호 입력"><button class="primary" id="loginBtn">접속하기</button><p id="loginError" class="error" role="alert"></p></form></section>
 <section id="app" hidden>
-<header><div><div class="brand">CONTRACT REPORT</div><strong>SM 계약 보고서</strong></div><button id="lock">잠금</button></header>
+<header><div><div class="brand">CONTRACT REPORT</div><strong>SM 계약 보고서</strong></div><nav><button id="forget">토큰 삭제</button><button id="lock">잠금</button></nav></header>
 <main id="home" class="home"><div class="intro"><div class="brand">PURCHASING / SM</div><h1>계약 의사결정을 위한 세 가지 보고서</h1></div><div id="cards" class="grid"></div>
 <p class="note">보고서를 열면 GitHub에 저장된 최신본을 불러옵니다. 수정 후 ‘GitHub에 저장’을 누르면 같은 링크에 반영됩니다.</p></main>
 <section id="workarea" hidden><div class="toolbar"><button id="back">목록</button><strong id="title"></strong><button id="persist" class="primary">GitHub에 저장</button><button id="backup">HTML 백업</button><span id="message" role="status"></span></div><iframe id="viewer" sandbox="allow-scripts allow-downloads allow-modals" title="보고서 본문"></iframe></section>
 <dialog id="auth"><form id="authForm"><h2>GitHub 저장 권한</h2>
 <label for="token">contract_report 쓰기 토큰</label><input id="token" type="password" autocomplete="off" required>
-<p>이 저장소의 Contents 쓰기 권한이 필요합니다. 토큰은 탭을 닫거나 잠그면 지워집니다.</p>
+<label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input id="remember" type="checkbox" checked style="width:auto;margin:0"> 이 기기에 기억(다음부터 입력 생략)</label>
+<p>이 저장소의 Contents 쓰기 권한이 필요합니다. 기억을 끄면 탭을 닫거나 잠글 때 지워집니다.</p>
 <div class="actions"><button type="button" id="cancel">취소</button><button class="primary">저장</button></div></form></dialog><p id="error" role="alert"></p>
-</section><script src="reports/local.js?v=pages-read-1"></script></body></html>
+</section><script src="reports/local.js?v=pages-read-3"></script></body></html>
