@@ -1,0 +1,26 @@
+{
+  "name": "SM 계약 보고서",
+  "short_name": "SM 계약 보고서",
+  "description": "계약 비교부터 수급 계획까지, SM 계약 보고서를 한곳에서 확인합니다.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#102747",
+  "background_color": "#102747",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
