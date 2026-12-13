@@ -402,7 +402,7 @@ const DATA_DEFAULT = {
       { k: 'kBZ', label: 'SK 코스트 · BZ(Platts FOB Korea Weekly) 계수', v: [0.8] },
       { k: 'kEL', label: 'SK 코스트 · C2(ICIS CFR NE Asia 에틸렌) 계수', v: [0.3] },
       { k: 'kFee', label: 'SK 코스트 · 가공비 ($/MT)', v: [160] },
-      { k: 'kPrem', label: 'SK 오퍼 · 고정 가산 프리미엄 ($/MT) — 오퍼 0', v: [0] },
+      { k: 'kPrem', label: 'SK 오퍼 · ICIS CFR China 가산 프리미엄 ($/MT) — 시장가 비중에만 적용 (오퍼 0)', v: [0] },
       { k: 't1', label: 'Tricon Case 1 · 프리미엄 ($/MT) — ICIS CFR China M-1 + 이 값 (오퍼 +38, 미합의 시 기본 적용)', v: [38] },
       { k: 't2', label: 'Tricon Case 2 · 프리미엄 ($/MT) — ICIS CFR NEA M-1 + 이 값 (오퍼 flat = 0)', v: [0] },
       { k: 'baseSel', label: '프리미엄 비교 기준 (1 = 전월 ICIS CFR China 평균, 0 = 전월 Platts CFR China 프라이데이 평균)', v: [0] },
@@ -470,7 +470,7 @@ const DATA_DEFAULT = {
       { k: 't2N', label: "Tricon Case 2 추가 협상 · ICIS NEA M-1 + ($/MT) — 오퍼 flat (예시값)", v: [-8] },
       { k: 'kCostN', label: "SK 카운터 오퍼 · 코스트 비중 (%) — 예시값 (오퍼 50:50)", v: [20] },
       { k: 'kFeeN', label: "SK 카운터 오퍼 · 가공비 ($/MT) — 예시값 (오퍼 160)", v: [150] },
-      { k: 'kPremN', label: "SK 카운터 오퍼 · 고정 가산 ($/MT) — 예시값 (오퍼 0)", v: [0] },
+      { k: 'kPremN', label: "SK 카운터 오퍼 · ICIS CFR China 가산 ($/MT) — 시장가 비중에만 적용 · 예시값 (오퍼 0)", v: [0] },
       { k: 'kELsrc', label: "SK 카운터 오퍼 · 에틸렌 지표 — 1 = ICIS FOB South Korea · 2 = Platts FOB Korea · 0 = ICIS CFR NEA(오퍼 그대로)", v: [1] },
       { k: 'aELsrc', label: "아사히 카운터 오퍼 · 에틸렌 지표 — 1 = ICIS FOB South Korea(아사히 수용) · 0 = ICIS CFR NEA(1차 오퍼)", v: [1] }
     ]
@@ -814,7 +814,7 @@ function calc(bs) {
     const as = allNum(ene, bz, cn) ? q.aW * (q.aBZ * bz + q.aEL * ene + q.aFee) + (1 - q.aW) * cn + q.aPrem : null;                              // 아사히 오퍼
     const sm = isNum(lc) ? lc + q.sPrem : null;                                              // 스미토모 : ICIS CFR China 적재월 평균 + 46
     const t1 = isNum(cn) ? cn + q.t1 : null, t2 = isNum(na) ? na + q.t2 : null;              // Tricon Case 1 (CN M-1 + 38) · Case 2 (NEA M-1 + flat)
-    const sk = allNum(ene, bz, cn) ? q.kW * (q.kBZ * bz + q.kEL * ene + q.kFee) + (1 - q.kW) * cn + q.kPrem : null;   // SK : 코스트 50%×(0.8·BZ+0.3·EL(ICIS NEA)+160) + 50%×ICIS CN (전월)
+    const sk = allNum(ene, bz, cn) ? q.kW * (q.kBZ * bz + q.kEL * ene + q.kFee) + (1 - q.kW) * (cn + q.kPrem) : null;   // SK : 코스트 50%×(0.8·BZ+0.3·EL(ICIS NEA)+160) + 50%×(ICIS CN + 프리미엄) (전월) — 프리미엄은 시장가 비중에만 적용
     const price = [sPrev, yn, as, sm, t1, t2];
     const full = isNum(base) && price.every(isNum);                                          // 여섯 가격과 기준이 모두 있는 달만 평균·비교에 사용
     const mn = full ? price.indexOf(Math.min.apply(null, price)) : -1;                       // 그 달 최저 오퍼
@@ -2066,7 +2066,7 @@ function buildOfSum() {
   const fx = { s0: Math.round(q.curS * 10) + '%×코스트 + ' + (100 - q.curS * 10) + '%×ICIS CN' + (q.pmS ? '+' + numTxt(q.pmS) : '') + ' (전월)', sC: '같은 산식을 전전월 2H + 전월 1H 가격 창에 적용(현행 시트)',
     y: Math.round(q.curY * 10) + '%×코스트 + ' + (100 - q.curY * 10) + '%×((Platts+ICIS CN)÷2' + (q.pmY ? '+' + numTxt(q.pmY) : '') + ')', a: Math.round(q.aW * 100) + '%×코스트(BZ·EL·가공비) + ' + (100 - Math.round(q.aW * 100)) + '%×ICIS CN+' + numTxt(q.aPrem),
     s: 'ICIS CN 적재월 평균+' + numTxt(q.sPrem) + ' (NSSM·Denka 동일 가정)', t1: 'ICIS CN M-1+' + numTxt(q.t1), t2: 'ICIS NEA M-1' + (q.t2 ? '+' + numTxt(q.t2) : ' flat'),
-    k: Math.round(q.kW * 100) + '%×코스트(BZ·EL·가공비) + ' + (100 - Math.round(q.kW * 100)) + '%×ICIS CN' + (q.kPrem ? '+' + numTxt(q.kPrem) : '') };
+    k: Math.round(q.kW * 100) + '%×코스트(BZ·EL·가공비) + ' + (100 - Math.round(q.kW * 100)) + '%×(ICIS CN' + (q.kPrem ? '+' + numTxt(q.kPrem) : '') + ')' };
   const hd = { sz: 7.5 }, cw = [1.45, 2.95, 0.50, 0.74, 0.74, 0.74, 0.74, 0.74, 0.75], rh = 0.34, hh = 0.44;            // 합계 9.35
   const rows = [{ h: hh, cells: [hn('오퍼', hd), hn('산식', hd), hn('월', hd), hn('Platts\nCFR China', { sz: 7 }), hn('ICIS CN\nFriday', { sz: 7 }), hn('ICIS CN\nWeekly', { sz: 7 }), hn('ICIS NEA\nFriday', { sz: 7 }), hn('ICIS NEA\nWeekly', { sz: 7 }), hn('이체 현행\n연동 대비', { sz: 7, bg: '0C4270' })] }];
   its.forEach((it, i) => {
@@ -2199,7 +2199,7 @@ function buildOfAll() {
     '• 이체 현행 대비 차이 = 오퍼 프리미엄 − 현행연동 프리미엄(동일 월 비교) · △ = 현행보다 저렴',
     '• * = 코스트 포함 오퍼 : 좌측 [평균 포함 월] 적용(회색 = 제외) · 스미토모·Tricon 은 12개월 전부',
     '• 스미토모 = ICIS CN 전월(M-1) + ' + numTxt(q.sPrem) + ' → 전월 Platts 대비 갭 = 지표차(ICIS CN − Platts) + 가산',
-    '• SK = ' + Math.round(q.kW * 100) + '%×(' + numTxt(q.kBZ) + '×BZ+' + numTxt(q.kEL) + '×EL(ICIS NEA)+' + numTxt(q.kFee) + ') + ' + (100 - Math.round(q.kW * 100)) + '%×ICIS CN (전월) · 코스트 포함 *'], 7.0));
+    '• SK = ' + Math.round(q.kW * 100) + '%×(' + numTxt(q.kBZ) + '×BZ+' + numTxt(q.kEL) + '×EL(ICIS NEA)+' + numTxt(q.kFee) + ') + ' + (100 - Math.round(q.kW * 100)) + '%×(ICIS CN' + (q.kPrem ? '+' + numTxt(q.kPrem) : '') + ') (전월) · 코스트 포함 *'], 7.0));
   const cx = 5.40, cw2 = 9.75 - cx;
   els.push(card(pf + '.c1', cx, by, cw2, bh, '1', '이체 현행연동 대비 평균 차이', { t: '△ 저렴 · + 비쌈', c: COL.mute }));
   const lbl = ['이체\n전월', 'YNCC', '아사히', '스미\n토모', 'Tricon\nC1', 'Tricon\nC2', 'SK'], vals = Ps.slice(1).map(P => P.avg.dc), nums = vals.filter(isNum), lo = Math.min.apply(null, nums.concat([0])), hi = Math.max.apply(null, nums.concat([0])), sp = Math.max(hi - lo, 1);
@@ -2264,7 +2264,7 @@ function skElNm(src) { return src === 2 ? 'Platts FOB Korea 에틸렌' : (src ==
 function cntPrice(k, m, q, r) {                                                              // 카운터 오퍼 가격(계약 산식은 원 오퍼와 같고 조건만 변경)
   const w = m.raw;
   if (k === 'a') { const aw = r.aCostN / 100, el = skEl(w, r.aELsrc); return allNum(el, w.bz, w.cn) ? aw * (q.aBZ * w.bz + q.aEL * el + r.aFeeN) + (1 - aw) * w.cn + r.aPremN : null; }   // 아사히 : 카운터 EL = ICIS FOB Korea(아사히 수용) · 지표는 좌측에서 변경
-  if (k === 'k') { const kw = r.kCostN / 100, el = skEl(w, r.kELsrc); return allNum(el, w.bz, w.cn) ? kw * (q.kBZ * w.bz + q.kEL * el + r.kFeeN) + (1 - kw) * w.cn + r.kPremN : null; }   // SK : 같은 산식, 비중·가공비·가산·에틸렌 지표만 변경
+  if (k === 'k') { const kw = r.kCostN / 100, el = skEl(w, r.kELsrc); return allNum(el, w.bz, w.cn) ? kw * (q.kBZ * w.bz + q.kEL * el + r.kFeeN) + (1 - kw) * (w.cn + r.kPremN) : null; }   // SK : 같은 산식, 비중·가공비·가산·에틸렌 지표만 변경 (가산은 시장가 비중에만 적용)
   if (k === 's') return isNum(w.cn) ? w.cn + r.sPremN : null;                                  // 스미토모 : ICIS CN 전월(M-1) + 가산(당월 연동 아님)
   if (k === 't1') return isNum(w.cn) ? w.cn + r.t1N : null;
   return isNum(w.na) ? w.na + r.t2N : null;
@@ -2337,8 +2337,8 @@ function buildCntT2() {
 }
 function buildCntSk() {
   return buildCnt('k', 'ck', 'SK · 원 오퍼 vs 카운터 오퍼', 'SK', (q, r) => [
-    '• 원 오퍼 : ' + Math.round(q.kW * 100) + '%×(' + numTxt(q.kBZ) + '×BZ + ' + numTxt(q.kEL) + '×EL(ICIS CFR NEA) + ' + numTxt(q.kFee) + ') + ' + (100 - Math.round(q.kW * 100)) + '%×ICIS CN ' + sgn(q.kPrem) + ' (전월 M-1)',
-    ['• 카운터 : ', chg(numTxt(r.kCostN) + '%', Math.round(q.kW * 100), r.kCostN), '×(' + numTxt(q.kBZ) + '×BZ + ' + numTxt(q.kEL) + '×', chg('EL(' + (r.kELsrc === 2 ? 'Platts FOB Korea' : (r.kELsrc === 1 ? 'ICIS FOB S.Korea' : 'ICIS CFR NEA')) + ')', 0, r.kELsrc), ' + ', chg(numTxt(r.kFeeN), q.kFee, r.kFeeN), ') + ', chg(numTxt(100 - r.kCostN) + '%', 100 - Math.round(q.kW * 100), 100 - r.kCostN), '×ICIS CN ', chg(sgn(r.kPremN), q.kPrem, r.kPremN), ' (전월 M-1)'],
+    '• 원 오퍼 : ' + Math.round(q.kW * 100) + '%×(' + numTxt(q.kBZ) + '×BZ + ' + numTxt(q.kEL) + '×EL(ICIS CFR NEA) + ' + numTxt(q.kFee) + ') + ' + (100 - Math.round(q.kW * 100)) + '%×(ICIS CN ' + sgn(q.kPrem) + ') (전월 M-1)',
+    ['• 카운터 : ', chg(numTxt(r.kCostN) + '%', Math.round(q.kW * 100), r.kCostN), '×(' + numTxt(q.kBZ) + '×BZ + ' + numTxt(q.kEL) + '×', chg('EL(' + (r.kELsrc === 2 ? 'Platts FOB Korea' : (r.kELsrc === 1 ? 'ICIS FOB S.Korea' : 'ICIS CFR NEA')) + ')', 0, r.kELsrc), ' + ', chg(numTxt(r.kFeeN), q.kFee, r.kFeeN), ') + ', chg(numTxt(100 - r.kCostN) + '%', 100 - Math.round(q.kW * 100), 100 - r.kCostN), '×(ICIS CN ', chg(sgn(r.kPremN), q.kPrem, r.kPremN), ') (전월 M-1)'],
     ['• 에틸렌 지표 : ', chg('ICIS CFR NEA → ' + skElNm(r.kELsrc), 0, r.kELsrc), ' (좌측 [카운터 오퍼]에서 선택)'],
     '• BZ = Platts FOB Korea Weekly · ICIS CN = CFR China SM Weekly (모두 전월 평균)',
     '• 코스트 포함 오퍼 → 좌측 [평균 포함 월]로 월 제외 가능(회색 = 제외)',
