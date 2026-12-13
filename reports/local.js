@@ -13,8 +13,32 @@ function loadToken() { try { return localStorage.getItem(tokenKey) || ''; } catc
 // 토큰을 이 기기에 저장하거나 삭제한다
 function saveToken(value) { try { if (value) localStorage.setItem(tokenKey, value); else localStorage.removeItem(tokenKey); } catch {} }
 let active, source, sha, token = loadToken(), pending, busy = false, opening = 0;
-function status(message) { $('message').textContent = message; }
+// 화면 상단 상태 줄에 메시지를 표시한다(kind: 'ok' 초록 / 'err' 빨강 / 그 외 기본색)
+function status(message, kind) {
+  const el = $('message');
+  el.textContent = message;
+  el.style.color = kind === 'ok' ? '#0f7a3d' : (kind === 'err' ? '#c0182f' : '');
+  el.style.fontWeight = kind ? '700' : '';
+}
+// GitHub API 호출 중 네트워크 자체가 막힌 경우를 한글 안내로 바꾼다
+function networkError() { return Error('GitHub(api.github.com)에 연결하지 못했습니다. 회사망 차단이거나 인터넷 연결 문제일 수 있습니다. 모바일·외부망에서 다시 저장해 주세요.'); }
+// 입력한 토큰이 유효하고 저장소 쓰기 권한이 있는지 미리 확인한다
+async function verifyToken(value) {
+  let response;
+  try { response = await fetch(api, {headers: {Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + value}, cache: 'no-store'}); }
+  catch { throw networkError(); }
+  if (response.status === 401) throw Error('토큰이 올바르지 않거나 만료되었습니다. 토큰을 다시 확인해 주세요.');
+  if (response.status === 403 || response.status === 404) throw Error('이 토큰으로 contract_report 저장소에 접근할 수 없습니다. 저장소 선택을 확인해 주세요.');
+  if (!response.ok) throw Error('토큰 확인 실패 (' + response.status + ').');
+  const info = await response.json();
+  if (info.permissions && info.permissions.push === false) throw Error('토큰에 쓰기 권한이 없습니다. Contents를 Read and write로 바꿔 주세요.');
+}
 function marker(id) { return id === 'supply' ? 'savedState' : 'embState'; }
+// 보고서 HTML 문자열에서 저장 상태 JSON 텍스트를 꺼낸다
+function parseState(html) {
+  const el = new DOMParser().parseFromString(html, 'text/html').getElementById(marker(active));
+  return el ? el.textContent : '';
+}
 function contents(id) { return api + '/contents/reports/' + id + '/report.html'; }
 function encode(bytes) {
   let binary = '';
@@ -104,10 +128,19 @@ function snapshot(action) {
 }
 $('persist').onclick=()=>{if(token)snapshot('save');else $('auth').showModal();};
 $('cancel').onclick=()=>{$('token').value='';$('auth').close();};
-$('authForm').onsubmit=event=>{
-  event.preventDefault();token=$('token').value.trim();$('token').value='';$('auth').close();
-  if(token&&$('remember').checked)saveToken(token);
-  if(token)snapshot('save');
+$('authForm').onsubmit=async event=>{
+  event.preventDefault();
+  const value=$('token').value.trim();$('token').value='';$('auth').close();
+  if(!value)return;
+  status('토큰 확인 중…');setBusy(true);
+  try {
+    await verifyToken(value);
+    token=value;
+    if($('remember').checked)saveToken(token);
+    status('토큰 확인 완료. 저장을 진행합니다…');
+  } catch(error) { token='';saveToken('');status(error.message,'err');setBusy(false);return; }
+  setBusy(false);
+  snapshot('save');
 };
 $('forget').onclick=()=>{token='';saveToken('');status('저장된 토큰을 삭제했습니다.');};
 $('backup').onclick=()=>snapshot('backup');
@@ -123,16 +156,34 @@ addEventListener('message',async event=>{
       const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
       link.download=reports[active][0]+'.html';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);return;
     }
+    // 열 때의 저장 상태와 비교해 수정 내용이 없으면 저장하지 않는다(savedAt 시각은 비교에서 제외)
+    const before=JSON.parse(parseState(source)||'{}'),after=JSON.parse(JSON.stringify(event.data.state));
+    delete before.savedAt;delete after.savedAt;
+    if(JSON.stringify(before)===JSON.stringify(after)){status('변경된 내용이 없어 저장하지 않았습니다. 보고서에서 값이나 문구를 수정한 뒤 다시 저장해 주세요.','err');return;}
     status('GitHub에 저장 중…');
-    const response=await fetch(contents(active),{
-      method:'PUT',headers:headers({'Content-Type':'application/json'}),
-      body:JSON.stringify({branch:'main',sha,message:reports[active][0]+' 수정',content:encode(encoder.encode(html))})
-    });
+    let response;
+    try {
+      response=await fetch(contents(active),{
+        method:'PUT',headers:headers({'Content-Type':'application/json'}),
+        body:JSON.stringify({branch:'main',sha,message:reports[active][0]+' 수정',content:encode(encoder.encode(html))})
+      });
+    } catch { throw networkError(); }
     if(response.status===401||response.status===403){token='';saveToken('');throw Error('저장 권한(토큰)을 확인하고 다시 저장해 주세요.');}
     if(response.status===409||response.status===422)throw Error('다른 수정본이 있거나 커밋이 거절됐습니다. HTML 백업 후 최신본을 다시 열어 주세요.');
     if(!response.ok)throw Error('저장 실패 ('+response.status+'). HTML 백업으로 현재 내용을 보관할 수 있습니다.');
-    sha=(await response.json()).content.sha;source=html;status('GitHub 저장 완료 · '+new Date().toLocaleTimeString('ko-KR'));
-  }catch(error){status(error.message);}finally{setBusy(false);}
+    const saved=await response.json();
+    sha=saved.content.sha;source=html;
+    // 저장 직후 GitHub에서 파일을 다시 읽어 실제로 반영됐는지 확인한다
+    status('저장 반영 여부 확인 중…');
+    let confirmed=false;
+    try {
+      const check=await fetch(contents(active)+'?ref=main&t='+Date.now(),{headers:headers(),cache:'no-store'});
+      confirmed=check.ok&&(await check.json()).sha===sha;
+    } catch {}
+    const when=new Date().toLocaleTimeString('ko-KR');
+    if(confirmed)status('GitHub 저장 확인 완료 · 커밋 '+String(saved.commit?.sha||'').slice(0,7)+' · '+when+' (공개 페이지 반영까지 1~2분)','ok');
+    else status('저장 요청은 성공했지만 반영 여부를 확인하지 못했습니다 · '+when+'. 잠시 뒤 새로고침해서 확인해 주세요.','err');
+  }catch(error){status(error.message,'err');}finally{setBusy(false);}
 });
 $('back').onclick=()=>{active=null;source=null;pending=null;$('viewer').removeAttribute('srcdoc');$('home').hidden=false;$('workarea').hidden=true;};
 $('lock').onclick=()=>location.reload();
