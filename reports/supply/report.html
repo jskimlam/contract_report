@@ -109,6 +109,14 @@ body:not(.pOpen) #panel { display:none; }
 #dlg button { font-family:inherit; font-size:13px; padding:7px 14px; border-radius:6px; border:1px solid #9aa8b8; background:#f4f6f9; cursor:pointer; }
 #dlg button.danger { background:#C00000; border-color:#C00000; color:#fff; font-weight:700; }
 #dlg button.safe { background:#0C4270; border-color:#0C4270; color:#fff; }
+/* 폴더블(갤럭시 Z 폴드 펼침 화면) 등 터치 기기의 넓은 화면 : 데이터 옵션(왼쪽)과 본문(오른쪽)을 반반씩 나란히 배치 */
+@media (min-width: 560px) and (max-width: 1100px) and (pointer: coarse) {
+  #main { flex-direction:row; }
+  #panel, body.pOpen #panel { flex:0 0 50%; width:50%; max-height:none; min-width:0; }
+  #panel > * { min-width:0; }
+  #stage { flex:1 1 50%; width:50%; min-width:0; }
+  #top h1 { white-space:normal; }
+}
 </style>
 <script id="savedState" type="application/json">{"cases":[{"name":"케이스1","desc":"경영계획 기준 사용량","open":8487,"usage":[26003,25588,27406,26397,27800,27190,30192,28832,28369,27982,26913,27733],"vendors":[{"id":110,"name":"YNCC","status":"fix","vol":[5000,5000,5000,6000,6000,6000,6000,6000,6000,6000,6000,6000]},{"id":111,"name":"H&L","status":"fix","vol":[12000,12000,12000,12000,12000,12000,12000,12000,12000,12000,12000,12000]},{"id":112,"name":"NSSM","status":"neg","vol":[0,0,0,0,0,0,0,0,0,0,0,0]},{"id":113,"name":"Asahi","status":"neg","vol":[0,0,3000,0,0,0,0,0,3000,3000,0,3000]},{"id":114,"name":"Denka","status":"fix","vol":[3000,3000,0,0,3000,0,3000,0,0,0,0,0]},{"id":120,"name":"TRICON","status":"neg","vol":[3000,0,3000,3000,3000,3000,3000,3000,0,0,3000,0]},{"id":121,"name":"SUMITOMO","status":"neg","vol":[0,0,0,0,0,0,0,0,0,0,0,0]},{"id":122,"name":"SKPIC","status":"neg","vol":[0,0,0,0,0,0,0,0,0,0,0,0]}],"domestic":[3000,5000,3000,6000,3000,9000,3000,9000,8000,6000,6000,6000],"deepsea":[0,0,0,0,0,0,0,0,0,0,0,0],"undecided":[0,0,0,0,0,0,0,0,0,0,0,0],"spotMode":"manual","target":7000,"unit":1000,"deepCap":6,"plan":[28104,25346,27406,26397,27800,27190,30192,28832,28369,27982,26913,27733],"std":[10640,10640,10640,10640,10640,10640,10640,10640,10640,10640,10640,10640]},{"name":"케이스2","desc":"26년 수준 사용량","open":8487,"usage":[26003,25588,29957,27138,28525,24907,22438,23738,25876,24005,20816,20607],"vendors":[{"id":110,"name":"YNCC","status":"fix","vol":[5000,5000,5000,6000,6000,6000,6000,6000,6000,6000,6000,6000]},{"id":111,"name":"H&L","status":"fix","vol":[12000,12000,12000,12000,12000,12000,9000,9000,12000,12000,9000,9000]},{"id":112,"name":"NSSM","status":"neg","vol":[0,0,0,0,0,0,0,0,0,0,0,0]},{"id":113,"name":"Asahi","status":"neg","vol":[0,0,3000,0,0,0,0,0,3000,3000,0,3000]},{"id":114,"name":"Denka","status":"fix","vol":[3000,3000,0,0,3000,0,0,3000,0,0,0,0]},{"id":120,"name":"TRICON","status":"neg","vol":[3000,0,3000,3000,3000,3000,3000,3000,0,0,3000,0]},{"id":121,"name":"SUMITOMO","status":"neg","vol":[0,0,0,0,0,0,0,0,0,0,0,0]},{"id":122,"name":"SKPIC","status":"neg","vol":[0,0,0,0,0,0,0,0,0,0,0,0]}],"domestic":[3000,5000,6000,6000,3000,6000,3000,3000,6000,3000,3000,3000],"deepsea":[0,0,0,0,0,0,0,0,0,0,0,0],"undecided":[0,0,0,0,0,0,0,0,0,0,0,0],"spotMode":"manual","target":7000,"unit":1000,"deepCap":6,"plan":[28104,25346,27406,26397,27800,27190,30192,28832,28369,27982,26913,27733],"std":[10640,10640,10640,10640,10640,10640,10640,10640,10640,10640,10640,10640]}],"linked":true,"sync":true,"uid":123,"texts":{},"cur":1,"ts":1796186936627}</script>
 </head>
@@ -1637,7 +1645,8 @@ let stageScale = 1;
 function fitStage() {                                                           // 화면 폭에 맞춰 슬라이드 축소
   const box = $('stage'), wrap = $('slidewrap');
   if (!wrap) return;
-  stageScale = Math.max(0.3, Math.min(1, (box.clientWidth - 32) / CW));
+  const halfMode = window.matchMedia('(min-width: 560px) and (max-width: 1100px) and (pointer: coarse)').matches;   // 폴더블 반반 배치 : 반쪽 폭에 맞춰 더 작게 허용
+  stageScale = Math.max(halfMode ? 0.15 : 0.3, Math.min(1, (box.clientWidth - 32) / CW));
   wrap.style.width = Math.round(CW * stageScale) + 'px'; wrap.style.height = Math.round(CH * stageScale) + 'px';
   const s = wrap.firstElementChild;
   if (s) s.style.transform = 'scale(' + stageScale + ')';

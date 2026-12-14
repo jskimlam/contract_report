@@ -83,6 +83,14 @@ button.xl { color:#1f7a3a; border-color:#1f7a3a; }                              
 #phint { position:absolute; left:50%; bottom:28px; transform:translateX(-50%); color:#fff; background:rgba(0,0,0,.72); padding:8px 18px; border-radius:18px; font-size:14px; opacity:1; transition:opacity .6s; pointer-events:none; white-space:nowrap; }
 #phint.off { opacity:0; }
 
+/* 폴더블(갤럭시 Z 폴드 펼침 화면) 등 터치 기기의 넓은 화면 : 데이터 옵션(왼쪽)과 본문(오른쪽)을 반반씩 나란히 배치 */
+@media (min-width: 560px) and (max-width: 1100px) and (pointer: coarse) {
+  #main { flex-direction:row; }
+  #panel, body.pOpen #panel { flex:0 0 50%; width:50%; max-height:none; min-width:0; }
+  #panel > * { min-width:0; }
+  #stage { flex:1 1 50%; width:50%; min-width:0; }
+  #top h1 { white-space:normal; }
+}
 </style>
 <!-- 저장된 상태(데이터·문구·스타일): [HTML로 저장] 버튼이 이 블록을 채운 새 HTML 파일을 만든다 -->
 <script id="embState" type="application/json">null</script>
@@ -1833,7 +1841,8 @@ let stageScale = 1;
 function fitStage() {                                                           // 화면 폭에 맞춰 슬라이드 축소
   const box = $('stage'), wrap = $('slidewrap');
   if (!wrap) return;
-  stageScale = Math.max(0.3, Math.min(1, (box.clientWidth - 32) / CW));
+  const halfMode = window.matchMedia('(min-width: 560px) and (max-width: 1100px) and (pointer: coarse)').matches;   // 폴더블 반반 배치 : 반쪽 폭에 맞춰 더 작게 허용
+  stageScale = Math.max(halfMode ? 0.15 : 0.3, Math.min(1, (box.clientWidth - 32) / CW));
   wrap.style.width = Math.round(CW * stageScale) + 'px'; wrap.style.height = Math.round(CH * stageScale) + 'px';
   const s = wrap.firstElementChild;
   if (s) s.style.transform = 'scale(' + stageScale + ')';
