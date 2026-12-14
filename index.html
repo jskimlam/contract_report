@@ -5,8 +5,79 @@
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{font-family:Arial,'Noto Sans KR',sans-serif;color:#14243c;background:#f3f6fb;font-size:16px}*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer;border:1px solid #cad4e2;border-radius:9px;background:white;color:#182f50;padding:11px 16px;font-weight:650}button:hover{background:#e9eff9}button:disabled{opacity:.5;cursor:wait}.primary{background:#143867;color:white;border-color:#143867}.primary:hover{background:#21518b}input{width:100%;padding:14px;margin:9px 0 16px;border:1px solid #bccadd;border-radius:8px;font-size:16px}label{font-size:15px;color:#3b4e69}.login{min-height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top left,#dce7f7,transparent 65%),#f3f6fb}.loginbox{background:white;border:1px solid #dde4ef;border-radius:20px;max-width:450px;width:100%;padding:40px;box-shadow:0 18px 55px #17345912}.brand{font-size:14px;letter-spacing:2px;font-weight:750;color:#386292}.redline{width:40px;height:4px;background:#cf264a;margin:20px 0}.login h1{font-size:30px;letter-spacing:-1px;margin:12px 0}.muted{color:#61728b;line-height:1.7}.error{color:#ae1c38;line-height:1.5;font-size:15px}.login button{width:100%}header{background:#102747;color:white;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px}header .brand{color:#b6cbea}header strong{font-size:21px}header nav{display:flex;gap:8px}header button{background:#ffffff0d;color:white;border-color:#ffffff35;font-size:14px}.home{max-width:1180px;margin:auto;padding:48px 28px}.home h1{font-size:34px;letter-spacing:-1px;margin:10px 0}.intro{margin-bottom:30px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.card{background:white;border:1px solid #dce4f0;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}.card .accent{height:5px;background:var(--color)}.cardmain{padding:26px;flex:1}.tag{color:var(--color);font-size:14px;font-weight:700}.card h2{font-size:23px;line-height:1.4;margin:15px 0 10px}.card p{font-size:15px;line-height:1.7;color:#64728a}.card footer{border-top:1px solid #edf0f5;padding:18px 26px;display:flex;align-items:center;justify-content:space-between;gap:8px}.date{font-size:13px;color:#69798f}.note{background:#e7edf6;border-radius:10px;padding:18px 22px;margin-top:26px;font-size:15px;line-height:1.8;color:#435b7a}#work{height:calc(100dvh - 78px);display:flex;flex-direction:column}.toolbar{padding:12px 18px;background:white;border-bottom:1px solid #d6dfec;display:flex;align-items:center;gap:9px;flex-wrap:wrap}.toolbar select{font:inherit;padding:11px;border:1px solid #cad4e2;border-radius:8px;max-width:240px}.status{font-size:14px;color:#586d87;flex:1;min-width:180px}iframe{border:0;width:100%;flex:1;background:white;min-height:0}.hidden{display:none!important}dialog{border:1px solid #dce3ec;border-radius:16px;padding:30px;max-width:440px;width:calc(100% - 32px)}dialog::backdrop{background:#10274788}.actions{display:flex;gap:8px;justify-content:flex-end}#copyBox{font-size:14px}#reportHeader{font-size:14px;font-weight:500;color:#c5d4e7}@media(max-width:800px){.grid{grid-template-columns:1fr}.home{padding:28px 18px}.home h1{font-size:28px}header{padding:14px 16px;flex-wrap:wrap;gap:10px}header strong{font-size:18px}header .brand{font-size:12px}.loginbox{padding:28px}.toolbar{gap:6px;padding:8px}.toolbar button{font-size:14px;padding:9px 10px}.toolbar select{max-width:200px;font-size:14px}.status{width:100%;flex-basis:100%;order:2}#work{height:calc(100dvh - 90px)}}
-[hidden]{display:none!important} .toolbar{align-items:center} a{color:#20528a} #viewer{display:block;width:100%;height:80vh} </style></head><body>
-<section id="login" class="login"><form id="loginForm" class="loginbox"><div class="brand">CONTRACT REPORT</div><div class="redline"></div><h1>SM 계약 보고서</h1><p class="muted">계약 비교부터 수급 계획까지.<br>최신 보고서를 한곳에서 확인하세요.</p><label for="password">접속 비밀번호</label><input id="password" type="password" autocomplete="current-password" required placeholder="비밀번호 입력"><button class="primary" id="loginBtn">접속하기</button><p id="loginError" class="error" role="alert"></p></form></section>
+[hidden]{display:none!important} .toolbar{align-items:center} a{color:#20528a} #viewer{display:block;width:100%;height:80vh} 
+/* ===== 보안 대문 (TOP SECRET 터미널) ===== */
+.login{--g:#35e08a;--gd:#1c7a4e;--r:#ff3b4e;position:relative;min-height:100dvh;display:grid;place-items:center;padding:74px 20px 64px;overflow:hidden;color:#cfe9dc;font-family:'Consolas','SF Mono','Courier New','Noto Sans KR',monospace;background:radial-gradient(ellipse at 50% 35%,#0d1f19 0%,#070d0b 55%,#030605 100%)}
+.login .grid-bg{position:absolute;inset:0;background-image:linear-gradient(#35e08a14 1px,transparent 1px),linear-gradient(90deg,#35e08a14 1px,transparent 1px);background-size:38px 38px;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%)}
+.login .scan{position:absolute;left:0;right:0;height:140px;top:-140px;background:linear-gradient(180deg,transparent,#35e08a1c,transparent);animation:scan 7s linear infinite;pointer-events:none}
+@keyframes scan{to{transform:translateY(calc(100dvh + 140px))}}
+.login .watermark{position:absolute;font-weight:900;font-size:min(22vw,230px);letter-spacing:.08em;color:#ffffff05;transform:rotate(-18deg);white-space:nowrap;user-select:none;pointer-events:none}
+.classbar{position:absolute;left:0;right:0;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;padding:9px 12px;font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;z-index:2}
+.classbar.top{top:0;background:#b3162a;color:#fff;box-shadow:0 2px 18px #ff3b4e55}
+.classbar.bottom{bottom:0;background:#0a1511;color:#7fb79c;border-top:1px solid #1c7a4e;letter-spacing:.16em}
+.classbar .sep{opacity:.55}
+.login .loginbox{position:relative;z-index:1;max-width:460px;width:100%;padding:34px 34px 24px;background:linear-gradient(180deg,#0b1814ee,#08110ef2);border:1px solid var(--gd);border-radius:6px;box-shadow:0 0 0 1px #000,0 0 38px #35e08a1f,inset 0 0 40px #35e08a0a}
+.corner{position:absolute;width:16px;height:16px;border:2px solid var(--g)}
+.corner.tl{top:-2px;left:-2px;border-right:0;border-bottom:0}.corner.tr{top:-2px;right:-2px;border-left:0;border-bottom:0}
+.corner.bl{bottom:-2px;left:-2px;border-right:0;border-top:0}.corner.br{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.stamp{position:absolute;top:92px;right:22px;transform:rotate(11deg);border:3px double var(--r);color:var(--r);padding:5px 10px;font-weight:900;font-size:15px;line-height:1.15;letter-spacing:.18em;text-align:center;opacity:.88;text-shadow:0 0 10px #ff3b4e66;background:#2a060b66}
+.term-head{display:flex;align-items:center;gap:9px;font-size:11.5px;letter-spacing:.2em;color:var(--g);border-bottom:1px dashed #1c7a4e;padding-bottom:12px;margin-bottom:22px}
+.term-head .dot{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);animation:blink 1.6s ease-in-out infinite}
+.term-head .clock{margin-left:auto;color:#6fae93;letter-spacing:.06em;font-size:11px}
+@keyframes blink{50%{opacity:.25}}
+.shield{position:relative;width:86px;height:100px;display:grid;place-items:center;color:var(--g);margin:2px 0 8px;filter:drop-shadow(0 0 10px #35e08a77)}
+.shield .ring{position:absolute;inset:-8px -14px;border:1px solid #35e08a55;border-radius:50%;animation:pulse 2.8s ease-out infinite}
+@keyframes pulse{from{transform:scale(.7);opacity:.9}to{transform:scale(1.25);opacity:0}}
+.login .brand{color:var(--g);font-size:13px;font-weight:800;letter-spacing:.34em}
+.login h1{font-size:27px;letter-spacing:-.5px;margin:8px 0 6px;color:#eafff4;font-family:'Noto Sans KR','Malgun Gothic',sans-serif}
+.login h1 em{font-style:normal;color:var(--g);text-shadow:0 0 14px #35e08a66}
+.login .muted{color:#7fa393;font-size:13.5px;line-height:1.75;margin:0 0 22px;font-family:'Noto Sans KR','Malgun Gothic',sans-serif}
+.login label{display:block;font-size:12px;font-weight:800;letter-spacing:.22em;color:var(--g)}
+.login label small{letter-spacing:0;font-weight:500;color:#6fae93;margin-left:6px;font-family:'Noto Sans KR','Malgun Gothic',sans-serif}
+.login .field{display:flex;align-items:center;gap:10px;margin:10px 0 18px;padding:0 14px;background:#040a08;border:1px solid var(--gd);border-radius:4px;box-shadow:inset 0 0 18px #000}
+.login .field:focus-within{border-color:var(--g);box-shadow:0 0 0 1px var(--g),0 0 20px #35e08a44,inset 0 0 18px #000}
+.login .prompt{color:var(--g);font-weight:900}
+.login input{background:transparent;border:0;color:#eafff4;margin:0;padding:15px 0;font-size:17px;letter-spacing:.28em;font-family:inherit;outline:0;border-radius:0}
+.login input::placeholder{color:#2f5646;letter-spacing:.4em}
+.login button#loginBtn{display:flex;align-items:baseline;justify-content:center;gap:10px;padding:15px 16px;border-radius:4px;border:1px solid var(--g);background:linear-gradient(180deg,#14573a,#0d3b27);color:#eafff4;font-weight:800;letter-spacing:.24em;font-size:14px;text-shadow:0 0 8px #35e08a88;box-shadow:0 0 20px #35e08a33}
+.login button#loginBtn small{font-weight:600;letter-spacing:0;opacity:.8;font-family:'Noto Sans KR','Malgun Gothic',sans-serif}
+.login button#loginBtn:hover{background:linear-gradient(180deg,#1c7a4e,#115034);box-shadow:0 0 28px #35e08a66}
+.login .error{min-height:22px;margin:14px 0 0;color:var(--r);font-weight:700;font-size:13px;text-align:center;font-family:'Noto Sans KR','Malgun Gothic',sans-serif}
+.login .error:not(:empty)::before{content:'ACCESS DENIED · ';letter-spacing:.14em;font-family:'Consolas','Courier New',monospace}
+.loginbox.deny{animation:shake .45s;border-color:var(--r);box-shadow:0 0 0 1px #000,0 0 38px #ff3b4e44}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.statusline{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed #1c7a4e;font-size:10.5px;letter-spacing:.14em;color:#5f9a83}
+.statusline .led{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);margin-right:7px}
+@media(max-width:520px){.login{padding:64px 14px 58px}.login .loginbox{padding:26px 20px 20px}.stamp{top:92px;right:14px;font-size:12px}.classbar{font-size:10px;letter-spacing:.12em;gap:6px}.login h1{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.login .scan,.shield .ring,.term-head .dot{animation:none}.loginbox.deny{animation:none}}
+</style></head><body>
+<section id="login" class="login">
+<div class="classbar top"><span>TOP SECRET</span><span class="sep">//</span><span>대외비 · INTERNAL ONLY</span><span class="sep">//</span><span>CONTRACT INTELLIGENCE</span></div>
+<div class="grid-bg" aria-hidden="true"></div><div class="scan" aria-hidden="true"></div>
+<div class="watermark" aria-hidden="true">CLASSIFIED</div>
+<form id="loginForm" class="loginbox" autocomplete="on">
+  <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+  <div class="stamp" aria-hidden="true">TOP<br>SECRET</div>
+  <div class="term-head"><span class="dot"></span>SECURE ACCESS TERMINAL<span class="clock" id="lockClock"></span></div>
+  <div class="shield" aria-hidden="true">
+    <svg viewBox="0 0 64 76" width="72" height="86" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M32 3 L60 13 V37 C60 55 48 67 32 73 C16 67 4 55 4 37 V13 Z"/>
+      <rect x="21" y="33" width="22" height="18" rx="3" fill="currentColor" fill-opacity=".18"/>
+      <path d="M25 33 V27 a7 7 0 0 1 14 0 V33"/>
+      <circle cx="32" cy="42" r="2.2" fill="currentColor"/><path d="M32 44 V48"/>
+    </svg><i class="ring"></i>
+  </div>
+  <div class="brand">SM CONTRACT REPORT</div>
+  <h1>계약 보고서 <em>보안 구역</em></h1>
+  <p class="muted">계약 비교 · 수급 계획 · 오퍼 분석<br>인가된 담당자만 열람할 수 있습니다.</p>
+  <label for="password">ACCESS CODE <small>접속 비밀번호</small></label>
+  <div class="field"><span class="prompt">&gt;</span><input id="password" type="password" autocomplete="current-password" required placeholder="●●●●●●●●" spellcheck="false" autocapitalize="off"></div>
+  <button class="primary" id="loginBtn"><span>AUTHENTICATE</span><small>접속하기</small></button>
+  <p id="loginError" class="error" role="alert"></p>
+  <div class="statusline"><span><i class="led"></i>SECURE LINK · HTTPS</span><span>RESTRICTED ACCESS</span></div>
+</form>
+<div class="classbar bottom"><span>AUTHORIZED PERSONNEL ONLY</span><span class="sep">//</span><span>무단 열람 · 복제 · 유출 금지</span></div>
+</section>
 <section id="app" hidden>
 <header><div><div class="brand">CONTRACT REPORT</div><strong>SM 계약 보고서</strong></div><nav><button id="forget">토큰 삭제</button><button id="lock">잠금</button></nav></header>
 <main id="home" class="home"><div class="intro"><div class="brand">PURCHASING / SM</div><h1>계약 의사결정을 위한 세 가지 보고서</h1></div><div id="cards" class="grid"></div>
@@ -17,4 +88,15 @@
 <label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input id="remember" type="checkbox" checked style="width:auto;margin:0"> 이 기기에 기억(다음부터 입력 생략)</label>
 <p>이 저장소의 Contents 쓰기 권한이 필요합니다. 기억을 끄면 탭을 닫거나 잠글 때 지워집니다.</p>
 <div class="actions"><button type="button" id="cancel">취소</button><button class="primary">저장</button></div></form></dialog><p id="error" role="alert"></p>
-</section><script src="reports/local.js?v=pages-read-4"></script></body></html>
+</section><script>
+/* 대문 연출 전용 : 시계 표시, 접속 실패 문구가 뜨면 상자를 흔든다 */
+(function(){
+  var clock=document.getElementById('lockClock'),box=document.getElementById('loginForm'),err=document.getElementById('loginError');
+  function pad(n){return String(n).padStart(2,'0');}
+  function tick(){var d=new Date();if(clock)clock.textContent=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());}
+  tick();setInterval(tick,1000);
+  if(err&&box&&window.MutationObserver)new MutationObserver(function(){if(err.textContent){box.classList.remove('deny');void box.offsetWidth;box.classList.add('deny');}}).observe(err,{childList:true,characterData:true,subtree:true});
+  var pw=document.getElementById('password');if(pw&&!/Mobi|Android/i.test(navigator.userAgent))pw.focus();
+})();
+</script>
+<script src="reports/local.js?v=pages-read-5"></script></body></html>
